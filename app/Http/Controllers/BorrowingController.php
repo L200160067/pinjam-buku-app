@@ -40,10 +40,12 @@ class BorrowingController extends Controller
         // Search by book title or user name
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('book', function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%");
-            })->orWhereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('book', function ($subQ) use ($search) {
+                    $subQ->where('title', 'like', "%{$search}%");
+                })->orWhereHas('user', function ($subQ) use ($search) {
+                    $subQ->where('name', 'like', "%{$search}%");
+                });
             });
         }
 

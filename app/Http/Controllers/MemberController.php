@@ -52,10 +52,12 @@ class MemberController extends Controller
         }
 
         // Get unique classes for filter
-        $classes = Member::distinct()
-                         ->where('class', '!=', null)
+        $classes = Member::select('class')
+                         ->distinct()
+                         ->whereNotNull('class')
                          ->pluck('class')
-                         ->sort();
+                         ->sort()
+                         ->values();
 
         $members = $query->latest('created_at')->paginate(15);
 
@@ -71,9 +73,8 @@ class MemberController extends Controller
         $this->authorize('create', Member::class);
 
         // Get users that don't have a member record yet
-        $users = User::whereNotIn('id', function ($query) {
-            $query->select('user_id')->from('members');
-        })->get();
+        $existingMemberIds = Member::pluck('user_id')->toArray();
+        $users = User::whereNotIn('id', $existingMemberIds)->get();
 
         return view('members.create', compact('users'));
     }
