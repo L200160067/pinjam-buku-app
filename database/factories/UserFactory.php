@@ -37,8 +37,28 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Assign admin role to user.
+     */
+    public function admin(): static
+    {
+        return $this->afterCreating(function ($user) {
+            $user->assignRole('admin');
+        });
+    }
+
+    /**
+     * Assign user role to user.
+     */
+    public function user(): static
+    {
+        return $this->afterCreating(function ($user) {
+            $user->assignRole('user');
+        });
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Borrowing;
+use App\Observers\BorrowingObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Register observers
+        Borrowing::observe(BorrowingObserver::class);
     }
 }
